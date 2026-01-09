@@ -1,0 +1,6 @@
+simple_ekf:
+  ros__parameters:
+    TRUE_BG: 0.01     # rad/s
+    TRUE_BA: 0.15     # m/s^2
+    wheelbase: 2.7    # m
+    dt: 0.01          # s

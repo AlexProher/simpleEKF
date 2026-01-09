@@ -11,8 +11,9 @@
   <depend>std_msgs</depend>
   <depend>sensor_msgs</depend>
   <depend>geometry_msgs</depend>
-  <depend>geographic_msgs</depend>
-  <depend>geographic_info</depend>
+  <depend>nav_msgs</depend>
+  <depend>uha_zoe_can_msgs</depend>
+
 
   <test_depend>python3-pytest</test_depend>
 
