@@ -1,5 +1,5 @@
 import numpy as np
-from EKF.sensor_model import GyroSensor, AccelerometerSensor
+from simpleekf.base_code.sensor_model import GyroSensor, AccelerometerSensor
 
 # Gyro tests
 

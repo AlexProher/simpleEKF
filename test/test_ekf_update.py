@@ -1,6 +1,6 @@
 import numpy as np
-from EKF.predict_model import PredictModel
-from EKF.sensor_model import WheelSpeedSensor
+from simpleekf.base_code.predict_model import PredictModel
+from simpleekf.base_code.sensor_model import WheelSpeedSensor
 
 
 def test_ekf_update_reduces_covariance():

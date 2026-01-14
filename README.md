@@ -22,6 +22,25 @@ The estimator is designed with modularity in mind:
 - Each sensor implements its own measurement model
 - Synthetic datasets are provided for validation
 
+## Usage example
+
+launch pkg:
+```bash
+ros2 launch simpleekf ekf.launch.py
+```
+
+perform unit-tests:
+```bash
+colcon test
+```
+
+review results of test
+```bash
+colcon test-result --all --verbose
+```
+
+## Documentatio
+
 This documentation describes the mathematical formulation,
 software architecture, and usage examples.
 

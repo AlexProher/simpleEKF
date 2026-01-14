@@ -1,5 +1,5 @@
 import numpy as np
-from EKF.sensor_model import GPSSensor
+from simpleekf.base_code.sensor_model import GPSSensor
 
 def test_gps_lever_arm_rotation():
     r = np.array([1.0, 0.0])
