@@ -11,7 +11,11 @@ class EKF:
         prediction.set_sigma_v(0.2)
         prediction.set_sigma_yaw(0.01)
 
-        self.gps_sensor = GPSSensor(R=np.diag([1.5, 1.5])**2)
-        self.wheel_sensor = WheelSpeedSensor(R=np.array([[0.2**2]]))
-        self.gyro_sensor = GyroSensor(R=np.array([[0.01**2]]), wheelbase=params['wheelbase'])
-        self.accel_sensor = AccelerometerSensor(R=np.array([[0.1**2]]))
+        self.gps_sensor_front = GPSSensor(R=np.diag([params['sigma_gps'], params['sigma_gps']])**2,
+                                          lever_arm=params['gps_a_arm'])
+        if params['use_second_gps']:
+            self.gps_sensor_rear = GPSSensor(R=np.diag([params['sigma_gps'], params['sigma_gps']])**2,
+                                             lever_arm=params['gps_b_arm'])
+        self.wheel_sensor = WheelSpeedSensor(R=np.array([[params['sigma_odom']**2]]))
+        self.gyro_sensor = GyroSensor(R=np.array([[params['sigma_gyro_yaw']**2]]), wheelbase=params['wheelbase'])
+        self.accel_sensor = AccelerometerSensor(R=np.array([[params['sigma_acc_x']**2]]), wheelbase=params['wheelbase'])
