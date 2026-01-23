@@ -4,12 +4,17 @@
     true_ba: 0.15     # m/s^2
     wheelbase: 2.7    # m
     dt: 0.01          # s
-    gps_a_arm: [1.0, 1.0] # [rx, ry]
+    gps_front_arm: [1.0, 1.0] # [rx, ry]
     
     use_second_gps: true
-    gps_b_arm: [-1.0, -1.0] # [rx, ry]
+    gps_rear_arm: [-1.0, -1.0] # [rx, ry]
 
     sigma_gyro_yaw: 0.005
     sigma_acc_x: 0.1
     sigma_odom: 0.2
     sigma_gps: 0.75
+    imu_topic: "imu_topic"
+    odom_topic: "odom_topic"
+    gps_enu_front_topic: "gps_enu_front_topic"
+    gps_enu_rear_topic: "gps_enu_rear_topic"
+    car_data: "can/options1"
