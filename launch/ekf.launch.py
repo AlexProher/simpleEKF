@@ -22,7 +22,7 @@ def generate_launch_description():
     ekf = Node(
         package="simpleekf",
         executable="simple_ekf",
-        namespace="test",
+        # namespace="test",
         name="simple_ekf",
         parameters=[LaunchConfiguration("simple_ekf_config")],
     )

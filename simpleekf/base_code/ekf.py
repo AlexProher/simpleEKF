@@ -12,10 +12,15 @@ class EKF:
     def __init__(self, params):
         self.prediction = PredictModel(params["dt"], params["wheelbase"])
 
-        self.prediction.set_sigma_acc_bias(params["sigma_acc_bias"])
-        self.prediction.set_sigma_gyro_bias(params["sigma_gyro_bias"])
-        self.prediction.set_sigma_v(0.2)
-        self.prediction.set_sigma_yaw(0.01)
+        self.u = np.array([0.0, 0.0])
+
+        self.prediction.set_sigma_acc_bias(1e-9)
+        self.prediction.set_sigma_gyro_bias(1e-9)
+        self.prediction.set_sigma_v(params['sigma_odom'])
+        self.prediction.set_sigma_yaw(params['sigma_gyro_yaw'])
+
+        self.prediction.states[self.prediction.IDX_B_ACC] = params['sigma_acc_bias']
+        self.prediction.states[self.prediction.IDX_B_GYR] = params['sigma_gyro_bias']
 
         self.gps_sensor_front = GPSSensor(
             R=np.diag([params["sigma_gps"], params["sigma_gps"]]) ** 2,

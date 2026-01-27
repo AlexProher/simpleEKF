@@ -1,20 +1,21 @@
-/test/simple_ekf:
+simple_ekf:
   ros__parameters:
-    true_bg: 0.01     # rad/s
-    true_ba: 0.15     # m/s^2
+    true_bg: 0.0021    # rad/s
+    true_ba: 0.0115     # m/s^2
     wheelbase: 2.7    # m
     dt: 0.01          # s
-    gps_front_arm: [1.0, 1.0] # [rx, ry]
+    gps_front_arm: [1.0, 0.5] # [rx, ry]
     
     use_second_gps: true
-    gps_rear_arm: [-1.0, -1.0] # [rx, ry]
+    gps_rear_arm: [0.0, -0.5] # [rx, ry]
 
-    sigma_gyro_yaw: 0.005
-    sigma_acc_x: 0.1
-    sigma_odom: 0.2
-    sigma_gps: 0.75
-    imu_topic: "imu_topic"
-    odom_topic: "odom_topic"
-    gps_enu_front_topic: "gps_enu_front_topic"
-    gps_enu_rear_topic: "gps_enu_rear_topic"
+    sigma_gyro_yaw: 1.5e-3
+    sigma_acc_x: 9.5e-3
+    sigma_odom: 1e-9
+    sigma_gps: 1e-6
+
+    imu_topic: "imu"
+    odom_topic: "odom"
+    gps_enu_front_topic: "gps_left/position_enu"
+    gps_enu_rear_topic: "gps_right/position_enu"
     car_data: "can/options1"

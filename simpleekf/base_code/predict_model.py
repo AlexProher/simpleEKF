@@ -54,19 +54,22 @@ class PredictModel:
     def predict(self, acceleration: float, steer_angle: float):
         # position update
         self.u_last = np.array([acceleration, steer_angle])
-        self.states_p1 = np.zeros(self.n)
         self.states[self.IDX_X] += self.states[self.IDX_V] * np.cos(self.states[self.IDX_YAW]) * self.dt
         self.states[self.IDX_Y] += self.states[self.IDX_V] * np.sin(self.states[self.IDX_YAW]) * self.dt
         
         # yaw update
         yaw_rate = self.states[self.IDX_V]/self.wheel_base * np.tan(steer_angle)
         self.states[self.IDX_YAW] += (yaw_rate - self.states[self.IDX_B_GYR]) * self.dt
+        self.states[self.IDX_YAW] = self._wrapped_angle(self.states[self.IDX_YAW])
 
         # velocity update
         self.states[self.IDX_V] += (acceleration - self.states[self.IDX_B_ACC]) * self.dt
         
         # covariance update
         self.cov_propagation(acceleration, steer_angle)
+    @staticmethod
+    def _wrapped_angle(angle):
+        return(angle + np.pi) % (2.0 * np.pi) - np.pi
 
     def cov_propagation(self, acceleration: float, steer_angle: float):
         

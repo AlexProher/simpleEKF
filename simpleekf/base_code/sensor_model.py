@@ -68,7 +68,7 @@ class SensorModel(ABC):
         S = H @ P @ H.T + self.R
         K = P @ H.T @ np.linalg.inv(S)
 
-        ekf.x = x + K @ y
+        ekf.states = x + K @ y
         I = np.eye(len(x))
         ekf.P = (I - K @ H) @ P @ (I - K @ H).T + K @ self.R @ K.T
 
