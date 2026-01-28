@@ -4,10 +4,10 @@ simple_ekf:
     true_ba: 0.0115     # m/s^2
     wheelbase: 2.7    # m
     dt: 0.01          # s
-    gps_front_arm: [1.0, 0.5] # [rx, ry]
+    gps_front_arm: [0.8, -0.4] # [rx, ry]
     
     use_second_gps: true
-    gps_rear_arm: [0.0, -0.5] # [rx, ry]
+    gps_rear_arm: [-0.03, 0.4] # [rx, ry]
 
     sigma_gyro_yaw: 1.5e-3
     sigma_acc_x: 9.5e-3

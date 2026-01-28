@@ -60,7 +60,7 @@ class PredictModel:
         # yaw update
         yaw_rate = self.states[self.IDX_V]/self.wheel_base * np.tan(steer_angle)
         self.states[self.IDX_YAW] += (yaw_rate - self.states[self.IDX_B_GYR]) * self.dt
-        self.states[self.IDX_YAW] = self._wrapped_angle(self.states[self.IDX_YAW])
+        # self.states[self.IDX_YAW] = self._wrapped_angle(self.states[self.IDX_YAW])
 
         # velocity update
         self.states[self.IDX_V] += (acceleration - self.states[self.IDX_B_ACC]) * self.dt

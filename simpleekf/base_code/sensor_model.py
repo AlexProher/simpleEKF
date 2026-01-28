@@ -65,7 +65,7 @@ class SensorModel(ABC):
         y = self.residual(z, z_pred)
         H = self.H(x, u)
 
-        S = H @ P @ H.T + self.R
+        S = H @ P @ H.T + self.R        # Meas Pred covarinace
         K = P @ H.T @ np.linalg.inv(S)
 
         ekf.states = x + K @ y
