@@ -39,14 +39,17 @@ review results of test
 colcon test-result --all --verbose
 ```
 
-## Documentatio
+## Documentation
 
 This documentation describes the mathematical formulation,
 software architecture, and usage examples.
 
 The filter consider prediction model with:
- - 6 states (x, y, v, yaw, biass_imu_acc_x, biass_imu_gyro_z);
- - 2 inputs (acc, steer_angle).
+ - 6 states ($x$, $y$, $$v$, $\psi$, b_{a,k}, b_{\omega,k});
+ - 2 inputs (a, $\omega$ (gyroZ data)).
+
+$\psi$ - yaw \
+$\omega$ - yaw rate
 
 The filter uses sensors model for correction:
  - imu acceleration;
@@ -56,7 +59,7 @@ The filter uses sensors model for correction:
 
 The project includes notebook with synth data generation for performance verification
 
-The next step is wrapping the project to the ROS2 in order to operate with real data.
+Real data for notebook `real_data_1234.ipynb` from the platform can be downloaded by the [link](https://drive.google.com/file/d/1_NVXytw7rmN0pdOQomQMYi5mVcuXl4om/view?usp=sharing)
 
 ### Prediction Model
 
@@ -68,7 +71,10 @@ $x_{k+1} = x_k + v_k \cos\psi_k \Delta t$
 
 $y_{k+1} = y_k + v_k \sin\psi_k \Delta t$
 
-$\psi_{k+1} = \psi_k + \left(\frac{v_k}{L}\tan\delta_k - b_{\omega,k}\right)\Delta t$
+$\psi_{k+1} = \psi_k + (\omega_k - b_{\omega,k})\Delta t$
+
+where: \
+	$\omega = \dot{\psi}$ \
 
 $v_{k+1} = v_k + (a_{x,k}^{imu} - b_{a,k})\Delta t$
 
@@ -103,20 +109,19 @@ $z = v + \nu$
 ## Gyroscope Sensor
 
 Yaw-rate measurement: \
-$z = \frac{v}{L}\tan(\delta) + b_\omega + \nu$ \
+$z = \omega + b_\omega + \nu$ \
 Steering angle is treated as a known input.
 
 ## Accelerometer Sensor
 
 Longitudinal accelerometer: \
-$z_{acc} ​=(a_x​−b_a​)−(\frac{v}{L}tan({\delta}))^2r_y​+\dot{\omega}r_y​+\nu$
+$z_{acc} ​=(a_x​−b_a​)−\dot{\omega}r_y​+\nu$
 
-$a_x^{sensor}​=a_x^ref​−\omega^2r_y​+\dot{\omega}r_y​$,\
+$a_x^{sensor}​=a_x^ref​​$,\
 where: \
-	$\omega = \dot{\psi}$ \
 	$r_y$ - lateral offset \
 
 Jacobian \
-$H_{acc}​=\begin{bmatrix}0 & ​0 & ​0 & ​\frac{2v}{L^2}​tan^2(\delta)r_y​​ & 0​ & −1​\end{bmatrix}$ \
+$H_{acc}​=\begin{bmatrix}0 & ​0 & ​0 & 1.0​​ & 0​ & −1​\end{bmatrix}$ \
 Used primarily to improve accelerometer bias observability,
 especially during standstill.

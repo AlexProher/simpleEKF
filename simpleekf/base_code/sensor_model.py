@@ -123,19 +123,14 @@ class GyroSensor(SensorModel):
         self.L = wheelbase
 
     def h(self, x, u):
-        v = x[self.IDX_V]
         b_g = x[self.IDX_B_GYR]
 
-        _, delta = u
+        _, yaw_rate = u
 
-        yaw_rate = (v / self.L) * np.tan(delta)
         return np.array([yaw_rate + b_g])
 
     def H(self, x, u):
-        _, delta = u
-
         H = np.zeros((1, len(x)))
-        H[0, self.IDX_V] = (1.0 / self.L) * np.tan(delta)
         H[0, self.IDX_B_GYR] = 1.0
         return H
 
@@ -146,13 +141,11 @@ class AccelerometerSensor(SensorModel):
         self.L = wheelbase
 
     def h(self, x, u=None):
-        v = x[self.IDX_V]
         b_a = x[self.IDX_B_ACC]
-        acc, delta = u
+        acc, yaw_rate = u
         r_y = self.r[1]
 
-        omega = (v / self.L) * np.tan(delta)
-        centripetal = omega**2 * r_y
+        centripetal = yaw_rate**2 * r_y
 
         return np.array([acc - b_a - centripetal])
 
@@ -160,15 +153,8 @@ class AccelerometerSensor(SensorModel):
         H = np.zeros((1, len(x)))
         H[0, self.IDX_B_ACC] = 1.0
 
-        v = x[self.IDX_V]
-        _, delta = u
-        r_y = self.r[1]
-
-        tan_d = np.tan(delta)
-        omega = (v / self.L) * tan_d
-
         H = np.zeros((1, len(x)))
-        H[0, self.IDX_V] = -2 * omega * (tan_d / self.L) * r_y
+        H[0, self.IDX_V] = 1.0
         H[0, self.IDX_B_ACC] = -1.0
         return H
     

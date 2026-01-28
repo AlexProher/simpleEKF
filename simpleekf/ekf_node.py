@@ -4,9 +4,8 @@ import rclpy
 from rclpy.node import Node
 
 # from ackermann_msgs.msg import AckermannDriveStamped
-from geometry_msgs.msg import Twist, PoseStamped
+from geometry_msgs.msg import PoseStamped
 from sensor_msgs.msg import Imu
-from nav_msgs.msg import Odometry
 from uha_zoe_can_msgs.msg import Options1
 from simpleekf.parameters_handler import ParametersHandler
 from simpleekf.base_code.ekf import EKF
@@ -25,6 +24,8 @@ default_params = {
     "sigma_acc_x": 0.1,
     "sigma_odom": 0.2,
     "sigma_gps": 0.75,
+    "sigma_gyro_bias": 1e3,
+    "sigma_acc_bias": 1e3,
     "imu_topic": "imu",
     "odom_topic": "odom",
     "gps_enu_front_topic": "gps_enu_front",
@@ -52,9 +53,7 @@ class EkfNode(Node):
         self._gps_sub_front = self.create_subscription(
             PoseStamped, self.gps_enu_front_topic, self.gps_callback_front, 10
         )
-        # self._odom_sub = self.create_subscription(
-        #     Odometry, self.odom_topic, self.odom_callback, 10
-        # )
+
         self._steer_sub = self.create_subscription(
             Options1, self.car_data, self.options_callback, 10
         )
@@ -74,27 +73,24 @@ class EkfNode(Node):
         # ekf filter instance definition
         filter_parameters = {
             "dt": self.dt,
+            "acc_bas": self.true_ba,
+            "gyro_bas": self.true_bg,
             "wheelbase": self.wheelbase,
-            "sigma_gyro_bias": self.true_bg,  # check that this is the value
-            "sigma_acc_bias": self.true_ba,
+            "gyro_bias": self.true_bg,  # check that this is the value
+            "acc_bias": self.true_ba,
             "use_second_gps": self.use_second_gps,
             "gps_front_arm": self.gps_front_arm,
             "sigma_gyro_yaw": self.sigma_gyro_yaw,
             "sigma_acc_x": self.sigma_acc_x,
             "sigma_odom": self.sigma_odom,
             "sigma_gps": self.sigma_gps,
+            "sigma_gyro_bias": self.sigma_gyro_bias,
+            "sigma_acc_bias": self.sigma_acc_bias
         }
         if self.use_second_gps:
             filter_parameters["gps_rear_arm"] = self.gps_rear_arm
 
         self.ekf = EKF(filter_parameters)
-
-    # def odom_callback(self, odom_msg: Odometry):
-        # if not self.first_prediction:
-        #     return
-        # pass
-        # odom_val = float(odom_msg.twist.twist.linear.x)
-        # self.ekf.wheel_sensor.update(self.ekf.prediction, np.array([odom_val], dtype=float))
 
     def gps_callback_front(self, enu_msg: PoseStamped):
         if not self.first_prediction:
@@ -118,30 +114,25 @@ class EkfNode(Node):
         self.ekf.accel_sensor.update(self.ekf.prediction, np.array([lin_acc], dtype=float))
         self.ekf.gyro_sensor.update(self.ekf.prediction, np.array([ang_vel], dtype=float))
         self.ekf.u[0] = lin_acc
+        self.ekf.u[1] = ang_vel
 
     def options_callback(self, opt_msg: Options1):
         if not self.first_prediction:
             return
-        def steer_ratio_calc(veh_speed: float):
-            return 1.0
 
-        steer_wheel_pos = opt_msg.angle_volant
         direction = (
             1 if opt_msg.sens_roue_arg == 1 and opt_msg.sens_roue_arg == 1 else -1
         )
         one_turn_len = 1.93  # ((185*0.65 *2) + (15*25.4))*3.14/1000 meters
         cur_speed = ((opt_msg.vit_roue_arg + opt_msg.vit_roue_ard)/2 * one_turn_len / 60 * direction)
-        steer_val = (-steer_wheel_pos / (14 * steer_ratio_calc(cur_speed))) *np.pi/180
-        # self.get_logger().info(f'steer = {self.steer_val}, V = {cur_speed}')
-        # self.get_logger().info(f'cur_speed = {cur_speed}')
-        self.ekf.u[1] = steer_val
+
         self.ekf.wheel_sensor.update(self.ekf.prediction, np.array([cur_speed], dtype=float))
 
     def pub_timer_callback(self):
         self.ekf.prediction.predict(*self.ekf.u)
         self.ekf.u = np.array([0.0, 0.0])
         self.first_prediction = True
-        # self.get_logger().info(f'V = {self.ekf.prediction.states[3]}')
+
         pub_msg = PoseStamped()
         pub_msg.pose.position.x = self.ekf.prediction.states[0]
         pub_msg.pose.position.y = self.ekf.prediction.states[1]
