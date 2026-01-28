@@ -45,7 +45,7 @@ This documentation describes the mathematical formulation,
 software architecture, and usage examples.
 
 The filter consider prediction model with:
- - 6 states ($x$, $y$, $$v$, $\psi$, b_{a,k}, b_{\omega,k});
+ - 6 states ($x$, $y$, $v$, $\psi$, $b_{a,k}$, $b_{\omega,k}$);
  - 2 inputs (a, $\omega$ (gyroZ data)).
 
 $\psi$ - yaw \
